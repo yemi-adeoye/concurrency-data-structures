@@ -28,7 +28,7 @@ void *producer(void *data) {
     while (1) {
         Queue *q = (Queue *)data;
 
-        while (!queue_is_full(q)) {
+        while (q->queue_not_full) {
             int *data_to_produce = malloc(sizeof(int));
             *data_to_produce = i++;
 
