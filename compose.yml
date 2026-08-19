@@ -1,0 +1,9 @@
+services:
+  c-dev:
+    build: ./
+    container_name: c-dev
+    volumes:
+      - ./:/tmp
+    tty: true
+    stdin_open: true
+    restart: unless-stopped

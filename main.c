@@ -2,7 +2,7 @@
 #include <pthread.h>
 
 #include "collections/linked_list.h"
-#include "collections//queue.h"
+#include "collections/queue.h"
 
 void printer(void *data) {
 
@@ -25,10 +25,11 @@ void destroy(void *node) {
 
 void *producer(void *data) {
     int i = 1;
-    while (1) {
-        Queue *q = (Queue *)data;
 
-        while (q->queue_not_full) {
+
+    while (1) {
+		Queue *q = (Queue *)data;
+        while (!queue_is_full(q)) {
             int *data_to_produce = malloc(sizeof(int));
             *data_to_produce = i++;
 
@@ -51,6 +52,7 @@ void *consumer(void *data) {
 
 int main(void) {
    Queue *q = queue_init(10);
+
     pthread_t consumer_thread;
     pthread_t producer_thread;
 
