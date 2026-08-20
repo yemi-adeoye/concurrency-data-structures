@@ -9,8 +9,8 @@ typedef struct Queue {
     void **backing_array;
     int front;
     pthread_mutex_t mutex;
-    pthread_cond_t queue_not_full;
-    pthread_cond_t queue_not_empty;
+    pthread_cond_t not_full;
+    pthread_cond_t not_empty;
     
 }Queue;
 
@@ -18,7 +18,7 @@ typedef void (*Printer)( void *);
 
 Queue *queue_init(int capacity);
 
-int queue_enqueue(Queue *q, void *data);
+void queue_enqueue(Queue *q, void *data);
 
 int queue_is_empty(Queue *q);
 
