@@ -290,3 +290,54 @@ void *consumer(void *data) {
     }
 }
 ```
+### Channels as a Communication Mechanism
+The queue exposes some of the mechanisms used to implement concurrent communication, 
+such as its capacity, blocking behavior, and synchronization primitives. 
+We can hide these implementation details behind a channel abstraction.
+
+For now, we shall concern ourselves with two channel operations: 
+putting items into the channel and retrieving items from the channel. 
+We define a channel contract as follows:
+
+```
+typedef struct {
+    Queue *blocking_queue;
+}Channel;
+
+void *channel_get(Channel *channel);
+
+void channel_put(Channel *channel, void *p);
+
+Channel *channel_make(int capacity);
+```
+We use the blocking queue that we built earlier as the underlying data store for the channel. 
+The channel provides a simpler interface for communicating values between 
+concurrent threads without requiring the producer or consumer to interact directly with the queue.
+
+The implementation is deliberately simple:
+```
+Channel *channel_make(int capacity) {
+    Channel *channel = malloc(sizeof(Channel));
+    channel->blocking_queue = queue_init(capacity);
+    return channel;
+}
+
+void *channel_get(Channel *channel) {
+    return queue_dequeue(channel->blocking_queue);
+}
+
+void channel_put(Channel *channel, void *p) {
+    queue_enqueue(channel->blocking_queue, p);
+}
+```
+This implementation doesn't introduce any new synchronization mechanism. 
+Instead, it builds on the blocking queue we already implemented.
+
+A producer can now communicate a value without knowing how the underlying queue is implemented:
+```
+channel_put(channel, data);
+```
+Likewise, a consumer can retrieve a value through:
+```
+int *data = channel_get(channel);
+```
